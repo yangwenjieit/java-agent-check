@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java AI Agent 项目自测：选题 / 架构 / 面试追问</title>
+<meta name="description" content="3 分钟自测：Java 程序员做 AI Agent 面试项目，选什么题、架构缺什么、面试官会追问什么。纯本地运行，不上传数据，不调用任何 AI API。">
+<style>
+  :root{
+    --bg:#0b1e3a; --card:#ffffff; --ink:#14213d; --muted:#5a6b8c;
+    --accent:#e63946; --accent2:#1d6fe0; --ok:#12805c; --warn:#b7791f;
+    --line:#dbe4f3; --chip:#eef3fc;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+  .wrap{max-width:860px;margin:0 auto;padding:20px 16px 64px}
+  header{color:#fff;padding:28px 4px 8px}
+  header .kicker{color:#9fc1ff;font-size:14px;letter-spacing:.12em}
+  header h1{font-size:30px;line-height:1.3;margin:8px 0}
+  header p{color:#cfe0ff;margin:6px 0;max-width:640px}
+  .badges span{display:inline-block;background:rgba(255,255,255,.12);color:#e8f0ff;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:2px 12px;font-size:13px;margin:4px 6px 0 0}
+  section{background:var(--card);border-radius:16px;padding:22px 20px;margin-top:18px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+  h2{font-size:20px;margin:0 0 4px}
+  h2 .step{color:var(--accent);margin-right:8px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+  label.q{display:block;font-weight:600;margin:16px 0 8px}
+  select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;user-select:none}
+  .chip.on{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+  .check{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}
+  .check input{margin-top:4px;width:17px;height:17px;flex:none}
+  .check small{display:block;color:var(--muted)}
+  .group{font-weight:700;color:var(--accent2);margin:18px 0 2px}
+  .rate{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .rate button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 14px;font-size:14px;cursor:pointer}
+  .rate button.on{background:var(--ink);color:#fff}
+  .qa{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+  .qa .key{display:none;background:var(--chip);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:14px}
+  .qa.show .key{display:block}
+  .bigbtn{display:block;width:100%;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:15px;font-size:17px;font-weight:700;cursor:pointer;margin-top:18px}
+  .ghostbtn{display:inline-block;background:#fff;color:var(--accent2);border:1px solid var(--accent2);border-radius:10px;padding:9px 18px;font-size:15px;cursor:pointer;margin-top:12px}
+  #result{display:none}
+  .scorebar{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+  .score{flex:1;min-width:140px;background:var(--chip);border-radius:12px;padding:14px;text-align:center}
+  .score b{font-size:30px;display:block}
+  .score span{color:var(--muted);font-size:13px}
+  .proj{border:2px solid var(--accent2);border-radius:12px;padding:16px;margin:14px 0}
+  .proj h3{margin:0 0 6px;font-size:19px}
+  ul{margin:6px 0 6px 18px;padding:0}
+  .warnbox{background:#fff7e6;border:1px solid #f0d9a0;border-radius:10px;padding:12px 14px;font-size:14px;margin:12px 0}
+  .paid{background:linear-gradient(135deg,#14213d,#1d3a6e);color:#fff}
+  .paid h2{color:#fff}
+  .paid .sub{color:#cfe0ff}
+  .paid a.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:12px 22px;margin-top:8px}
+  .price{font-size:26px;font-weight:800}
+  footer{color:#9fc1ff;font-size:13px;text-align:center;margin-top:26px;line-height:1.8}
+  pre#copybox{white-space:pre-wrap;background:#0f2547;color:#dbe9ff;border-radius:10px;padding:14px;font-size:13px;display:none}
+  @media (max-width:560px){header h1{font-size:24px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">JAVA 程序员 · AI AGENT 面试项目</div>
+  <h1>别再做又一个聊天机器人了。<br>先自测：选题、架构、追问，你缺哪块？</h1>
+  <p>拆了 4 份 AI Agent 岗 JD 和近期一面面经：面试官不问公式，追问的是编排、可恢复、可追溯、评测、权限。3 分钟测完，给你一个能讲 20 分钟的项目选题。</p>
+  <div class="badges"><span>纯本地运行</span><span>不上传数据</span><span>不调用 AI API · 零费用</span><span>约 3 分钟</span></div>
+</header>
+
+<section id="s1">
+  <h2><span class="step">1</span>你的情况</h2>
+  <p class="sub">选题按你的真实技术栈和时间预算推荐，不推荐你讲不清的题。</p>
+
+  <label class="q" for="exp">工作经验</label>
+  <select id="exp">
+    <option value="0">在校 / 应届</option>
+    <option value="1" selected>1–3 年</option>
+    <option value="3">3–5 年</option>
+    <option value="5">5 年以上</option>
+  </select>
+
+  <label class="q">你已经会用的（点选，可多选）</label>
+  <div class="chips" id="stack">
+    <span class="chip on" data-v="spring">Spring Boot</span>
+    <span class="chip on" data-v="mysql">MySQL</span>
+    <span class="chip" data-v="redis">Redis</span>
+    <span class="chip" data-v="mq">MQ / Kafka</span>
+    <span class="chip" data-v="es">Elasticsearch</span>
+    <span class="chip" data-v="docker">Docker</span>
+    <span class="chip" data-v="front">Vue / React</span>
+    <span class="chip" data-v="python">Python</span>
+  </div>
+
+  <label class="q" for="dir">你更想做的方向</label>
+  <select id="dir">
+    <option value="ticket">智能客服 / 工单处理</option>
+    <option value="rag">企业知识库问答（RAG）</option>
+    <option value="data">数据分析 / 报表助手</option>
+    <option value="ops">运维排障 / 日志分析</option>
+    <option value="code">代码助手 / 代码审查</option>
+    <option value="any">没想好，你帮我选</option>
+  </select>
+
+  <label class="q" for="time">能投入的时间</label>
+  <select id="time">
+    <option value="7">1 周，每天约 1 小时</option>
+    <option value="14" selected>2 周，每天约 1–2 小时</option>
+    <option value="28">4 周，想做完整一点</option>
+  </select>
+</section>
+
+<section id="s2">
+  <h2><span class="step">2</span>架构自检</h2>
+  <p class="sub">勾选你已经想清楚 / 做进项目里的。没勾的，就是面试官追问时你会卡住的地方。</p>
+  <div id="arch"></div>
+</section>
+
+<section id="s3">
+  <h2><span class="step">3</span>面试追问自测</h2>
+  <p class="sub">每题先在心里讲 1 分钟，再选你的状态。选完可点「看答题骨架」对照。</p>
+  <div id="quiz"></div>
+  <button class="bigbtn" id="go">生成我的选题与补强清单</button>
+</section>
+
+<section id="result">
+  <h2>你的自测结果</h2>
+  <div class="scorebar">
+    <div class="score"><b id="scArch">–</b><span>架构完整度</span></div>
+    <div class="score"><b id="scQuiz">–</b><span>追问应答</span></div>
+    <div class="score"><b id="scLevel">–</b><span>当前档位</span></div>
+  </div>
+  <div id="projBox"></div>
+  <div id="gapBox"></div>
+  <div class="warnbox">提醒：简历只写你真实做过、能现场讲清的部分。指标只写自己实测过的数，编的业务数据面试官一追问就穿帮——纯技术项目讲透，比假业务项目稳。</div>
+  <button class="ghostbtn" id="copyBtn">复制我的结果（可粘贴到笔记）</button>
+  <pre id="copybox"></pre>
+</section>
+
+<section class="paid">
+  <h2>想要完整版清单？</h2>
+  <p class="sub">自测只给了你 1 个选题和缺口。完整版《Java AI Agent 选题与面试追问清单》包含：</p>
+  <ul>
+    <li>实战案例全拆解：工单 Agent 9 步链路、5 段 Java 代码、4 张表 DDL、运行日志、2 分钟讲述稿</li>
+    <li>6 个选题全拆解：MVP 范围、架构模块、表设计、简历亮点句、避坑点</li>
+    <li>30+ 高频追问答题骨架：工具安全 / 记忆 / RAG / 评测 / 成本 / 框架选型</li>
+    <li>20 项架构自检表 + 7 天 / 14 天落地计划</li>
+    <li>简历项目描述模板 + 2 分钟 / 10 分钟讲述结构</li>
+  </ul>
+  <p><span class="price">¥9.9</span>　一次付清，付款后自动回复网盘下载链接。</p>
+  <!-- 上架后如需直达商品页，把下面 href 换成爱发电商品链接 -->
+  <a class="btn" href="https://afdian.com/a/spring911" target="_blank" rel="noopener">去爱发电看清单</a>
+  <p class="sub" style="margin-top:12px">定位：学习与面试准备。不提供代投简历、代做测评等服务。</p>
+</section>
+
+<footer>
+  本页所有计算都在你的浏览器本地完成，不收集、不上传任何输入。<br>
+  急救站站长 · Java AI Agent 面试项目
+</footer>
+</div>
+
+<script>
+var ARCH = [
+  ["工具调用", [
+    ["工具注册表：工具以 Bean / 配置注册，不把业务逻辑塞进 Prompt", "面试官问「工具怎么管理」时有话讲"],
+    ["参数校验：模型给的参数先校验类型、范围、权限，再执行", "Tool Calling 安全是近期一面原题"],
+    ["写操作有幂等键，重复调用不会重复扣款 / 重复建单", "对应 JD 高频词：可恢复"]
+  ]],
+  ["状态与记忆", [
+    ["每一步执行状态落库，进程重启后能从断点续跑", "对应 JD 高频词：编排、可恢复"],
+    ["会话历史有截断 / 摘要策略，长对话不爆上下文、不成 Redis 大 Key", "一面原题：会话存 Redis 遇到大 Key 怎么拆"],
+    ["短期记忆与长期记忆分开设计，知道各自存什么", "记忆系统是 Agent 岗 JD 标配"]
+  ]],
+  ["RAG（如涉及）", [
+    ["切分、Embedding、召回、Rerank 全链路能讲清每步为什么", "只会调 API 不算会 RAG"],
+    ["检索效果不好时有定位顺序：先查召回还是先查生成", "「效果不好怎么定位」是固定追问"],
+    ["引用来源可回溯，答错时能查到是哪段文档的问题", "对应 JD 高频词：可追溯"]
+  ]],
+  ["可靠性与安全", [
+    ["工具调用失败有重试 / 降级 / 转人工的明确策略", "「执行到一半失败怎么办」几乎必问"],
+    ["高风险动作（退款、删数据）有人工审批或二次确认", "权限与审批是 JD 高频词"],
+    ["Prompt 注入有防线：外部内容不直接当指令执行", "安全题加分项"]
+  ]],
+  ["评测与成本", [
+    ["有一套固定评测集，改 Prompt / 换模型后能跑出对比数字", "「怎么证明效果变好了」答不出就掉档"],
+    ["Token 成本有统计：单次任务花多少、缓存命中多少", "成本意识是工程岗和玩具项目的分水岭"],
+    ["有 traceId 全链路日志，一次任务的每步都能回放", "审计可追溯，金融等场景尤其看重"]
+  ]]
+];
+
+var QUIZ = [
+  ["Agent 执行到一半，工具调用失败了怎么办？",
+   "骨架：先分错误类型（参数错 / 超时 / 下游挂了）→ 可重试的带退避重试且写操作靠幂等键防重 → 不可恢复的落状态、转人工或返回部分结果 → 全程 traceId 可回放。别只答「重试三次」。"],
+  ["模型生成的工具参数是错的（类型对但业务上不合理），怎么防？",
+   "骨架：参数校验分三层——结构校验（类型/必填）、业务校验（金额上限、状态机合法性）、权限校验（这个用户能不能做这个动作）；校验不过把错误回给模型让它修正，设最大修正轮数防死循环。"],
+  ["会话历史越来越长，上下文爆了 / Redis 成大 Key，怎么处理？",
+   "骨架：短期记忆只留最近 N 轮 + 滚动摘要；长对话按会话分片存储、设 TTL；摘要本身也要评测丢没丢关键信息。答出「拆分 + 摘要 + 过期」三件套。"],
+  ["RAG 答得不准，你怎么定位是检索的问题还是生成的问题？",
+   "骨架：先看召回的文档里有没有正确答案——没有是切分/Embedding/召回问题，有但没用上是 Prompt/模型问题；用固定评测集分别测召回率和答案正确率，别凭感觉调参数。"],
+  ["怎么证明你的优化真的让效果变好了？",
+   "骨架：固定评测集（真实问题 + 期望答案/判定标准）→ 改动前后同集对比 → 报具体数字（正确率、平均 Token、延迟）→ 说明评测集怎么来的、有什么局限。没有评测集的优化都是玄学。"],
+  ["为什么用 Java / Spring AI 做 Agent，不用 Python？",
+   "骨架：讲工程总成本——团队栈、已有微服务与事务/权限体系、长连接与并发治理、部署运维一致性；承认 Python 生态在实验速度上的优势，说明边界（离线实验 vs 线上服务）。别贬低任何一边。"],
+  ["Spring AI 和 LangChain4j 你怎么选？",
+   "骨架：Spring AI 是 Spring 生态的抽象层，集成与可观测顺滑但绑 Boot 版本；LangChain4j 框架无关、编排与 RAG 细粒度更自由。关键句：把框架类型隔离在防腐层后，换框架的成本压在小范围，而不是散落在几百个业务类里。"],
+  ["Agent 循环停不下来 / 一直调工具，怎么办？",
+   "骨架：终止条件三件套——最大步数、总 Token/时间预算、无进展检测（重复调用同一工具同参数）；超限后降级返回已有结果并说明，而不是无限烧钱。"],
+  ["流式输出（SSE）时后端要注意什么？",
+   "骨架：连接保活与断开清理、背压（模型产出快于客户端消费）、中途失败怎么把已生成内容和错误一起交代、长连接占线程的问题（虚拟线程 / 异步）。能结合自己项目讲一处即可。"],
+  ["你的项目里，哪些是确定性代码、哪些交给模型？为什么这样分？",
+   "骨架：这是档位题。原则：钱、权限、状态变更走确定性代码；理解意图、生成文本、选择工具交给模型但受校验约束。一句话收尾：默认模型不可靠，用确定性工程机制约束它。"]
+];
+
+var PROJECTS = {
+  ticket: {name:"工单处理 Agent（客服场景）", fit:"工具调用 + 审批 + 状态机，面试可讲点最密",
+    mvp:["查订单 / 查物流 / 建工单 3 个工具（只读与写分开）","退款类动作走人工审批状态机","每步状态落库 + traceId 回放"],
+    tables:"agent_task / agent_step / tool_call_log / approval",
+    highlights:["写操作幂等键防重复建单","参数三层校验（结构/业务/权限）","失败转人工并保留上下文"]},
+  rag: {name:"企业知识库问答 Agent（带引用与评测）", fit:"RAG 全链路 + 效果评测，区别于套壳问答",
+    mvp:["文档切分 + 向量检索 + Rerank","答案强制带引用来源","50 条固定评测集，改动跑对比"],
+    tables:"doc_chunk / eval_case / eval_run / chat_session",
+    highlights:["召回率与答案正确率分开测","答错可回溯到具体文档段","切分策略做过 A/B 对比"]},
+  data: {name:"数据分析 Agent（自然语言查数）", fit:"Text-to-SQL 安全边界是天然追问点",
+    mvp:["只读账号 + SQL 白名单校验（禁写、限表、限行数）","查询结果转图表数据 + 口径说明","高频问题结果缓存"],
+    tables:"query_log / metric_dict / result_cache",
+    highlights:["模型只生成 SQL 草稿，执行前过校验层","指标口径字典防答非所问","慢查询超时与降级"]},
+  ops: {name:"日志排障 Agent（运维场景）", fit:"把 Java 后端老本行变成 Agent 亮点",
+    mvp:["日志脱敏后提取异常链与根因帧","按异常类型给排查清单（规则 + 模型结合）","相似历史故障检索"],
+    tables:"incident / log_signature / fix_record",
+    highlights:["脱敏规则覆盖连接串/Token/Cookie","规则引擎兜底，模型只做归纳","根因判定可解释、可回放"]},
+  code: {name:"代码审查 Agent（PR 场景）", fit:"贴近 AI 编程热点，工程味足",
+    mvp:["拉 PR diff，分文件审查并行执行","规则检查（确定性）+ 模型审查（语义）分层","审查结论结构化输出并落库"],
+    tables:"review_task / review_finding / rule_config",
+    highlights:["大 diff 切分与上下文预算管理","误报反馈闭环调 Prompt","并发审查的线程池隔离"]},
+  any: {name:"工单处理 Agent（客服场景）", fit:"默认推荐：可讲点最密、与 Java 后端经验贴合",
+    mvp:["查订单 / 查物流 / 建工单 3 个工具","退款类动作走人工审批","每步状态落库 + traceId 回放"],
+    tables:"agent_task / agent_step / tool_call_log / approval",
+    highlights:["写操作幂等键","参数三层校验","失败转人工"]}
+};
+
+function el(id){return document.getElementById(id)}
+
+// stack chips
+el("stack").addEventListener("click", function(e){
+  if(e.target.classList.contains("chip")) e.target.classList.toggle("on");
+});
+
+// render arch
+var archHtml = "";
+ARCH.forEach(function(g, gi){
+  archHtml += '<div class="group">' + g[0] + "</div>";
+  g[1].forEach(function(item, ii){
+    archHtml += '<label class="check"><input type="checkbox" data-g="' + gi + '"><span>' + item[0] + "<small>" + item[1] + "</small></span></label>";
+  });
+});
+el("arch").innerHTML = archHtml;
+
+// render quiz
+var quizHtml = "";
+QUIZ.forEach(function(q, i){
+  quizHtml += '<div class="qa" id="qa' + i + '"><div><b>Q' + (i+1) + ".</b> " + q[0] + "</div>" +
+    '<div class="rate" data-q="' + i + '">' +
+    '<button data-v="2">能讲清</button><button data-v="1">大概知道</button><button data-v="0">讲不出</button>' +
+    '<button data-act="key" style="border-style:dashed">看答题骨架</button></div>' +
+    '<div class="key">' + q[1] + "</div></div>";
+});
+el("quiz").innerHTML = quizHtml;
+var answers = {};
+el("quiz").addEventListener("click", function(e){
+  var b = e.target;
+  if(b.tagName !== "BUTTON") return;
+  var wrap = b.parentNode, qi = wrap.getAttribute("data-q");
+  if(b.getAttribute("data-act") === "key"){
+    el("qa" + qi).classList.toggle("show"); return;
+  }
+  answers[qi] = parseInt(b.getAttribute("data-v"), 10);
+  var btns = wrap.querySelectorAll("button[data-v]");
+  btns.forEach(function(x){ x.classList.toggle("on", x === b); });
+});
+
+el("go").addEventListener("click", function(){
+  var dir = el("dir").value, time = parseInt(el("time").value, 10), exp = parseInt(el("exp").value, 10);
+  var stack = [];
+  el("stack").querySelectorAll(".chip.on").forEach(function(c){ stack.push(c.getAttribute("data-v")); });
+
+  // arch score
+  var boxes = el("arch").querySelectorAll("input[type=checkbox]");
+  var checked = 0, groupTotal = {}, groupChecked = {};
+  boxes.forEach(function(b){
+    var g = b.getAttribute("data-g");
+    groupTotal[g] = (groupTotal[g] || 0) + 1;
+    if(b.checked){ checked++; groupChecked[g] = (groupChecked[g] || 0) + 1; }
+  });
+  var archPct = Math.round(checked / boxes.length * 100);
+
+  // quiz score (unanswered = 0)
+  var qSum = 0;
+  for(var i = 0; i < QUIZ.length; i++) qSum += (answers[i] || 0);
+  var quizPct = Math.round(qSum / (QUIZ.length * 2) * 100);
+
+  var level = (archPct + quizPct) / 2;
+  var levelTxt = level >= 75 ? "可投递" : level >= 50 ? "补强后投" : level >= 30 ? "先做项目" : "从选题开始";
+
+  el("scArch").textContent = archPct + "%";
+  el("scQuiz").textContent = quizPct + "%";
+  el("scLevel").textContent = levelTxt;
+
+  var p = PROJECTS[dir];
+  var plan = time <= 7 ? "7 天版：只做 MVP 三件套，每天收尾跑一次自测清单，最后一晚写讲述稿。"
+    : time <= 14 ? "14 天版：第 1 周 MVP 跑通，第 2 周补评测集 + 审计回放 + 讲述稿与追问演练。"
+    : "4 周版：MVP → 评测与成本统计 → 压测/故障演练 → 讲述稿与模拟追问两轮。";
+  var stackNote = stack.indexOf("redis") < 0 ? "你没勾 Redis：会话与缓存先用 MySQL + 本地缓存，面试时如实说取舍，别硬加不熟的组件。"
+    : "你会 Redis：会话历史与结果缓存可以放 Redis，但要准备好大 Key 拆分那道追问。";
+  var expNote = exp === 0 ? "应届口径：纯技术项目讲透即可，不要编业务数据。"
+    : "有经验口径：把项目和你真实业务里的一个痛点挂钩，讲清为什么不用纯规则/纯人工。";
+
+  el("projBox").innerHTML =
+    '<div class="proj"><h3>推荐选题：' + p.name + "</h3>" +
+    "<p>" + p.fit + "。</p>" +
+    "<b>MVP 范围（先只做这些）</b><ul>" + p.mvp.map(function(x){return "<li>"+x+"</li>"}).join("") + "</ul>" +
+    "<b>核心表</b>：" + p.tables + "<br>" +
+    "<b>简历亮点方向</b><ul>" + p.highlights.map(function(x){return "<li>"+x+"</li>"}).join("") + "</ul>" +
+    "<p>" + plan + "</p><p>" + stackNote + "</p><p>" + expNote + "</p></div>";
+
+  // gaps: weakest arch groups + weakest questions
+  var gaps = [];
+  ARCH.forEach(function(g, gi){
+    var miss = (groupTotal[gi] || 0) - (groupChecked[gi] || 0);
+    if(miss > 0) gaps.push("架构缺口【" + g[0] + "】还差 " + miss + " 项");
+  });
+  var weakQ = [];
+  for(var j = 0; j < QUIZ.length; j++){
+    if((answers[j] || 0) === 0) weakQ.push("Q" + (j+1) + " " + QUIZ[j][0]);
+  }
+  var gapHtml = "<h3>优先补强（按顺序）</h3><ul>";
+  gaps.slice(0, 3).forEach(function(x){ gapHtml += "<li>" + x + "</li>"; });
+  weakQ.slice(0, 3).forEach(function(x){ gapHtml += "<li>追问讲不出：" + x + "（先看上方答题骨架）</li>"; });
+  if(gaps.length === 0 && weakQ.length === 0) gapHtml += "<li>自检全过——下一步是把项目真做出来并跑评测数字，别停在纸面。</li>";
+  gapHtml += "</ul>";
+  el("gapBox").innerHTML = gapHtml;
+
+  el("result").style.display = "block";
+  el("result").scrollIntoView({behavior:"smooth"});
+
+  window._resultText =
+    "Java AI Agent 项目自测结果\n架构完整度 " + archPct + "% / 追问应答 " + quizPct + "% / 档位：" + levelTxt +
+    "\n推荐选题：" + p.name + "\nMVP：" + p.mvp.join("；") +
+    "\n核心表：" + p.tables + "\n计划：" + plan +
+    (gaps.length ? "\n架构缺口：" + gaps.join("；") : "") +
+    (weakQ.length ? "\n讲不出的追问：" + weakQ.join("；") : "");
+});
+
+el("copyBtn").addEventListener("click", function(){
+  var t = window._resultText || "";
+  var box = el("copybox");
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){
+      el("copyBtn").textContent = "已复制 ✓";
+    }, function(){ box.textContent = t; box.style.display = "block"; });
+  } else {
+    box.textContent = t; box.style.display = "block";
+  }
+});
+</script>
+</body>
+</html>
